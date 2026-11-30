@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "prismrv_vendor_ctx.h"
+#include "prismrv_vendor_cfg.h"
 #include "prismrv_vendor_bgprog.h"
 #include "prismrv_vendor_vsprog.h"
 
@@ -50,11 +51,11 @@ va_in_heap(uint32_t heap, uint32_t va, uint32_t size)
 static bool
 env_bias(const char *name, uint32_t *out)
 {
-   const char *e = getenv(name);
+   uint32_t v;
 
-   if (!e || !*e)
+   if (!prismrv_vk_cfg_get(name, &v))
       return false;
-   *out = (uint32_t)strtoul(e, NULL, 16) & ~7u;
+   *out = v & ~7u;
    return true;
 }
 
@@ -98,9 +99,10 @@ prismrv_vk_ctx_init(struct prismrv_vk_ctx *c, const struct prismrv_vk_ops *ops, 
       /* the vendor path is load-bearing on placement: refuse a BO the kernel put somewhere else */
       if (!va_in_heap(a->heap, a->va, a->size))
          FAIL(-EFAULT, "kernel placed a BO outside the requested heap");
-      /* handles encode (va - base - bias): code must lie above the largest bias in use (pixel 0x4f8 at dw25 low byte 0, vertex 0x10) */
+      /* handles encode (va - base - bias): code must lie above the largest bias in use: 0x4f8 for the dw25 family the driver emits, 0x740 for the other
+       * measured family (CODE_BASE_COUPLING.md), so 0x800 leaves both reachable for the hardware probe; the vertex bias is 0x10 */
       if (i == PRISMRV_VK_ARENA_CODE)
-         a->used = 0x500;
+         a->used = 0x800;
       else if (i == PRISMRV_VK_ARENA_VCODE)
          a->used = 0x20;
       a->map = ops->bo_map(ops->user, a->handle, a->size);

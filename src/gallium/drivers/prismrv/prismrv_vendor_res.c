@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "prismrv_vendor_res.h"
+#include "prismrv_vendor_cfg.h"
 
 #include <errno.h>
 #include <string.h>
@@ -67,8 +68,8 @@ prismrv_vk_scene_create(struct prismrv_vk_ctx *c, struct prismrv_vk_scene *s, co
 
       /* the parameter buffer range the HWPBDESC names: 0x80200000..0x80217800 in every capture (not a device VA of any
        * heap; UNVERIFIED how it relates to the PB BO) */
-      h->pb_end = 0x80217800;
-      h->pb_base = 0x80200000;
+      h->pb_end = prismrv_vk_cfg_u32("PRISMRV_VENDOR_PB_END", 0x80217800);     /* the other captured pair: 0x802077ff / 0x801f0000; analysis/HWPBDESC_RANGE.md */
+      h->pb_base = prismrv_vk_cfg_u32("PRISMRV_VENDOR_PB_BASE", 0x80200000);
       h->pb_heap10 = s->bo[SCENE_PB_FREELIST].va;
       h->pb_next = s->bo[SCENE_PB_NEXT].va;
       h->sync_obj = s->bo[SCENE_SYNC2].va;

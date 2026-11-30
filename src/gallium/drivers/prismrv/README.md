@@ -45,6 +45,11 @@ Code-handle bases follow the stock UMD's measured pairs (analysis/CODE_BASE_COUP
 of 3DREGISTERS dw25` (default dw25 `0x0280640e` -> `0x418`); `PRISMRV_VENDOR_3D_DW25`, `PRISMRV_VENDOR_PCODE_BIAS` and `PRISMRV_VENDOR_VCODE_BIAS` override.  The first
 0x500 / 0x20 bytes of the pixel / vertex code arenas are reserved so that code is always addressable.
 
+Hardware probe: `prismrv_probe` (meson target, tools/prismrv_probe.c) runs a matrix of experiments on a real device, judges each by the pixels it produced and writes one
+JSON report; `mainline-tools/probe_analyze.py` (prismrv repository) turns it into decisions and a config file.  Every open parameter is a key read from the environment, else from
+`PRISMRV_CONF` / `/etc/prismrv.conf` (`prismrv_vendor_cfg.c`): `PRISMRV_VENDOR_` + `HWRC`, `FS_DW3`, `3D_DW25`, `3D_DW19`, `3D_DW21`, `PCODE_BIAS`, `VCODE_BIAS`, `PB_END`, `PB_BASE`.
+See analysis/HW_PROBE_RUNBOOK.md.  Needs the kernel's UAPI v8 (`DRM_PRISMRV_REG_READ`, hang / recovery counters, a register snapshot taken before every hang reset).
+
 Known gaps of the vendor path (see the prismrv repository, `analysis/VENDOR_PATH_STATUS.md`): FS binding `dw3`
 (placeholder 0x2fc0000f), unmeasured heap-1/10 contents, HWPBDESC fixed
 0x80217800/0x80200000, the USE code base selection for pixel 0xf4000000 / vertex 0xfc000000.

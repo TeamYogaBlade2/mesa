@@ -277,7 +277,7 @@ main(void)
       in2.gl.dw25 = 0x0280640f;
       CHECK(prismrv_vk_ctx_frame(&c2, &in2, &r2, &why) == 0, "frame with dw25 0x0f: %s", why);
       CHECK(prismrv_vk_shader_descriptor_va(rd(&f2, r2.binding_va)) + 0x408u == r2.code_va, "dw25 low byte 0x0f must move the pixel base to 0x408 (word 0x%08x)", rd(&f2, r2.binding_va));
-      CHECK(r2.code_va >= 0xf4000500, "code below the reserved start of the code arena (0x%08x)", r2.code_va);
+      CHECK(r2.code_va >= 0xf4000800, "code below the reserved start of the code arena (0x%08x)", r2.code_va);
    }
 
    printf("vendor ctx: %d failures\n", fails);

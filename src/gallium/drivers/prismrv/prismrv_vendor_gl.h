@@ -69,6 +69,8 @@ struct prismrv_vk_gl {
    unsigned n_extra;
 };
 
+/* release every BO the context, its scene and the HWRC own (needs ops->bo_destroy); the structure may be initialised again afterwards */
+void prismrv_vk_gl_destroy(struct prismrv_vk_gl *g);
 int prismrv_vk_gl_init(struct prismrv_vk_gl *g, const struct prismrv_vk_ops *ops, uint32_t hwrc_va, const char **why);
 
 /* 0 = recorded; -ENOTSUP with *why = the reason (the draw is dropped) */

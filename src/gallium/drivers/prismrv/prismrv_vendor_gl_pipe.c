@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "prismrv_vendor_gl_pipe.h"
+#include "prismrv_vendor_cfg.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -58,7 +59,9 @@ op_submit(void *user, const struct drm_prismrv_submit_vendor *a)
 struct prismrv_vk_gl *
 prismrv_vk_gl_pipe_create(int fd)
 {
-   const char *e = getenv("PRISMRV_VENDOR_HWRC"), *why = "";
+   const char *why = "";
+   uint32_t hwrc_override = 0;
+   const bool have_hwrc = prismrv_vk_cfg_get("PRISMRV_VENDOR_HWRC", &hwrc_override);
    struct prismrv_vk_gl *g;
    struct prismrv_vk_ops ops = { .user = (void *)(intptr_t)fd, .bo_create = op_bo_create, .bo_map = op_bo_map, .submit = op_submit, .hwrc_create = op_hwrc_create };
    int r;
@@ -67,7 +70,7 @@ prismrv_vk_gl_pipe_create(int fd)
    if (!g)
       return NULL;
    /* PRISMRV_VENDOR_HWRC=<hex> overrides (a context the caller built); otherwise the kernel creates it like the vendor KM */
-   r = prismrv_vk_gl_init(g, &ops, e ? (uint32_t)strtoul(e, NULL, 16) : 0, &why);
+   r = prismrv_vk_gl_init(g, &ops, have_hwrc ? hwrc_override : 0, &why);
    if (r) {
       fprintf(stderr, "prismrv: vendor GL path not available: %s (%d)\n", why, r);
       free(g);

@@ -50,6 +50,8 @@ struct prismrv_vk_state {
     * (analysis/ZLS_AUX_WORDS.md).  0 = the most common value, 0x0280640e.  The Python model does not model it, so the golden test skips it.
     */
    uint32_t dw25;                     /* 0 = PRISMRV_VK_DW25_DEFAULT */
+   bool has_aux19, has_aux21;         /* explicit values for dw19 = dw20 / dw21 = dw22 (the derived ones apply otherwise) */
+   uint32_t aux19, aux21;
    uint32_t stream_va;                /* device VA of the TA control stream (caller's allocation) */
    uint32_t render_details_va;        /* device VA of HWRENDERDETAILS (caller's allocation) */
    /*

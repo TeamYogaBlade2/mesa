@@ -41,6 +41,9 @@ struct prismrv_vk_ops {
    /* optional: have the kernel create the HW render context (vendor SGXRegisterHWRenderContextKM: kernel-data heap, PD address
     * patched in by the kernel at pd_offset, rest zero); returns the BO handle (0 = failure) and the context's device VA */
    uint32_t (*hwrc_create)(void *user, uint32_t size, uint32_t pd_offset, uint32_t *gpu_va);
+   /* optional: release a BO (GEM_CLOSE).  Without it prismrv_vk_gl_destroy() leaves the BOs to the process exit; the hardware probe needs it, because it builds
+    * one context per experiment */
+   void (*bo_destroy)(void *user, uint32_t handle);
 };
 
 struct prismrv_vk_arena {

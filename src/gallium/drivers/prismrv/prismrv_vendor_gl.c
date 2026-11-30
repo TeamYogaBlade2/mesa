@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "prismrv_vendor_gl.h"
+#include "prismrv_vendor_cfg.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -26,11 +27,30 @@ pack_unorm8(float f)
 static uint32_t
 fs_bind_dw3(bool varying)
 {
-   const char *e = getenv("PRISMRV_VENDOR_FS_DW3");
+   uint32_t v;
 
-   if (e && *e)
-      return (uint32_t)strtoul(e, NULL, 16);
+   if (prismrv_vk_cfg_get("PRISMRV_VENDOR_FS_DW3", &v))
+      return v;
    return varying ? 0x2fc0000fu : 0;
+}
+
+void
+prismrv_vk_gl_destroy(struct prismrv_vk_gl *g)
+{
+   const struct prismrv_vk_ops *ops = &g->vk.ops;
+   unsigned i;
+
+   if (ops->bo_destroy) {
+      for (i = 0; i < PRISMRV_VK_ARENA_COUNT; i++)
+         if (g->vk.arena[i].handle)
+            ops->bo_destroy(ops->user, g->vk.arena[i].handle);
+      for (i = 0; i < SCENE_BO_COUNT; i++)
+         if (g->scene.handles[i])
+            ops->bo_destroy(ops->user, g->scene.handles[i]);
+      if (g->hwrc_handle)
+         ops->bo_destroy(ops->user, g->hwrc_handle);
+   }
+   memset(g, 0, sizeof(*g));
 }
 
 int
@@ -164,9 +184,12 @@ prismrv_vk_gl_flush(struct prismrv_vk_gl *g, const char **why)
    for (i = 0; i < 4; i++) in.gl.color_mask[i] = d->color_mask[i];
    in.gl.rt_va = d->rt_va;
    {  /* 3DREGISTERS dw25: session-dependent (0x0280640e / 0f / 1b / 1c / 1e in the captures); PRISMRV_VENDOR_3D_DW25=<hex> overrides the default */
-      const char *e = getenv("PRISMRV_VENDOR_3D_DW25");
+      uint32_t v;
 
-      in.gl.dw25 = e && *e ? (uint32_t)strtoul(e, NULL, 16) : 0;
+      in.gl.dw25 = prismrv_vk_cfg_get("PRISMRV_VENDOR_3D_DW25", &v) ? v : 0;
+      /* 3DREGISTERS dw19 = dw20 and dw21 = dw22 (analysis/ZLS_AUX_WORDS.md): derived by the emitter unless a key says otherwise */
+      in.gl.has_aux19 = prismrv_vk_cfg_get("PRISMRV_VENDOR_3D_DW19", &in.gl.aux19);
+      in.gl.has_aux21 = prismrv_vk_cfg_get("PRISMRV_VENDOR_3D_DW21", &in.gl.aux21);
    }
    in.lines = d->lines;
 

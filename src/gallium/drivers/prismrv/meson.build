@@ -13,10 +13,12 @@ files_prismrv = files(
   'prismrv_usse_nir.c',
   'prismrv_resource.c',
   'prismrv_screen.c',
+  'prismrv_vendor_cfg.c',
   'prismrv_vendor_ctx.c',
   'prismrv_vendor_desc.c',
   'prismrv_vendor_emit.c',
   'prismrv_vendor_gl.c',
+  'prismrv_vendor_probe.c',
   'prismrv_vendor_gl_pipe.c',
   'prismrv_vendor_kick.c',
   'prismrv_vendor_stream.c',
@@ -81,3 +83,15 @@ endif
 # The kernel uAPI header lives in the linux tree at
 # include/uapi/drm/prismrv_drm.h; the local copy under drm-uapi/ must be
 # kept in sync until it is upstreamed to libdrm.
+
+# Hardware probe (analysis/HW_PROBE_RUNBOOK.md): a stand-alone tool that runs the experiments on a real device
+prismrv_probe = executable(
+  'prismrv_probe',
+  ['tools/prismrv_probe.c', 'prismrv_drmif.c', 'prismrv_vendor_probe.c', 'prismrv_vendor_gl.c', 'prismrv_vendor_cfg.c', 'prismrv_vendor_res.c',
+   'prismrv_vendor_ctx.c', 'prismrv_vendor_desc.c', 'prismrv_vendor_emit.c', 'prismrv_vendor_kick.c', 'prismrv_vendor_stream.c',
+   'prismrv_vendor_submit.c', 'prismrv_usse_encode.c', 'prismrv_usse_encode_vec.c'],
+  c_args: ['-Wall', '-Wextra'],
+  include_directories : prismrv_includes,
+  dependencies: [dep_libdrm],
+  install: true,
+)

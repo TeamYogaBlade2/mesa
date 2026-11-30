@@ -44,6 +44,16 @@ prismrv_drm_gem_create_heap(int fd, uint64_t size, uint32_t heap, uint32_t *gpu_
    return c.handle;
 }
 
+/* UAPI v8: bring-up register access */
+int
+prismrv_drm_reg_read(int fd, uint32_t offset, uint32_t count, uint32_t *out, int hang_snapshot)
+{
+   struct drm_prismrv_reg_read r = { .offset = offset, .count = count, .flags = hang_snapshot ? PRISMRV_REG_HANG_SNAPSHOT : 0,
+                                     .data = (uintptr_t)out };
+
+   return drmIoctl(fd, DRM_IOCTL_PRISMRV_REG_READ, &r) ? -errno : 0;
+}
+
 /* UAPI v7: SGXRegisterHWRenderContextKM port - zero image, the kernel patches the PD address in at pd_offset; returns the BO handle */
 uint32_t
 prismrv_drm_hwrc_create(int fd, uint32_t size, uint32_t pd_offset, uint32_t *gpu_va)
